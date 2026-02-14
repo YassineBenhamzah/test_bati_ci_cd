@@ -1,0 +1,56 @@
+name: Laravel CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main # Change this if your default branch is 'master'
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 🚚 Get latest code
+      uses: actions/checkout@v4
+
+    - name: 🐘 Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2' # Change to match your Hostinger PHP version
+
+    - name: 📦 Install Composer Dependencies
+      run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+    - name: ⚙️ Prepare Laravel Environment
+      run: |
+        cp .env.example .env
+        php artisan key:generate
+        touch database/database.sqlite # Create a dummy SQLite DB for testing
+
+    - name: 🗄️ Configure Environment for Testing
+      run: |
+        sed -i 's/DB_CONNECTION=mysql/DB_CONNECTION=sqlite/' .env
+        sed -i 's/DB_DATABASE=laravel/DB_DATABASE=\/home\/runner\/work\/${{ github.event.repository.name }}\/${{ github.event.repository.name }}\/database\/database.sqlite/' .env
+
+    - name: 🧪 Directory Permissions
+      run: chmod -R 777 storage bootstrap/cache
+
+    - name: 🛠️ Run Tests
+      run: php artisan test
+
+    # --- DEPLOYMENT SECTION ---
+    # This step ONLY runs if the "Run Tests" step was successful.
+    - name: 🚀 Deploy to Hostinger via FTP
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      with:
+        server: ${{ secrets.FTP_SERVER }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        # Exclude files you don't want on the live server
+        exclude: |
+          **/.git*
+          **/.git*/**
+          **/node_modules/**
+          tests/**
+          .env.example
+          README.md
