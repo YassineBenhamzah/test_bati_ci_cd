@@ -381,7 +381,7 @@
                             <li><i class="fa-solid fa-certificate text-warning"></i> Modifications plannings à volonté</li>
                         </ul>
                         <div class="text-center mt-3">
-                            <h5><span style="color: #E2A651;">GRANDS COMPTESs</span></h5>
+                            <h5><span style="color: #E2A651;">GRANDS COMPTES</span></h5>
                             <small class="text-light">Booster son activité</small>
                         </div>
                     </div>
